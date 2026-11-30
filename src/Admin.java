@@ -253,7 +253,7 @@ public class Admin {
             printLine("[1] View Inventory");
             printLine("[2] Search Inventory Item");
             printLine("[3] Restock Item");
-            printLine("[4] Add New Product");
+            printLine("[4] Add Product");
             printLine("[5] Edit Product");
             printLine("[6] Delete Product");
             printLine("[7] Back to Admin Dashboard");
@@ -264,23 +264,19 @@ public class Admin {
             switch (choice) {
                 case "1":
                 {
-                    clearConsole();
-                    displayInventory(menu);
+                    viewInventory(menu, algorithm, input);
                     break;
                 }
-
                 case "2":
                 {
                     searchInventory(menu, algorithm, input);
                     break;
                 }
-
                 case "3":
                 {
                     updateInventory(menu, algorithm, input, reports);
                     break;
                 }
-
                 case "4":
                 {
                     addProduct(menu, algorithm, input, reports);
@@ -310,6 +306,131 @@ public class Admin {
             System.out.print(padding() + "Press Enter to continue...");
             input.nextLine();
         }
+    }
+
+    // Inventory browsing menu: show all inventory or filter by category.
+    private void viewInventory(Menu menu, Algorithm algorithm, Scanner input) {
+
+        while (true) {
+            clearConsole();
+
+            printLine("=".repeat(CONTENT_WIDTH));
+            printCentered("VIEW INVENTORY");
+            printLine("=".repeat(CONTENT_WIDTH));
+            System.out.println();
+
+            printLine("[1] Show All Inventory");
+            printLine("[2] Show by Category");
+            printLine("[3] Back to Inventory Management");
+            System.out.println();
+            System.out.print(padding() + "Select option: ");
+
+            String choice = input.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    showInventoryWithSort(menu, algorithm, input, null);
+                    break;
+                case "2": {
+                    clearConsole();
+                    printLine("=".repeat(CONTENT_WIDTH));
+                    printCentered("SELECT INVENTORY CATEGORY");
+                    printLine("=".repeat(CONTENT_WIDTH));
+                    System.out.println();
+
+                    String category = selectCategory(input);
+
+                    if (category != null) {
+                        showInventoryWithSort(menu, algorithm, input, category);
+                    } else {
+                        printLine("Invalid category selection.");
+                        System.out.print(padding() + "Press Enter to continue...");
+                        input.nextLine();
+                    }
+                    break;
+                }
+                case "3":
+                    return;
+                default:
+                    printLine("Invalid option.");
+                    System.out.print(padding() + "Press Enter to continue...");
+                    input.nextLine();
+            }
+        }
+    }
+
+    // Display the selected inventory and offer the available sorting options.
+    private void showInventoryWithSort(Menu menu, Algorithm algorithm,
+                                       Scanner input, String category) {
+
+        int[] indexes = algorithm.getInventoryIndexes(menu, category);
+
+        while (true) {
+            clearConsole();
+            displayInventory(menu, indexes, category);
+
+            System.out.println();
+            printLine("[A] Sort by Name");
+            printLine("[B] Sort by Stock (Lowest First)");
+            printLine("[C] Sort by Item Number");
+            printLine("[X] Back");
+            System.out.println();
+            System.out.print(padding() + "Select sorting option: ");
+
+            String choice = input.nextLine().trim().toUpperCase();
+
+            switch (choice) {
+                case "A":
+                    printLine("Coming soon");
+                    System.out.print(padding() + "Press Enter to continue...");
+                    input.nextLine();
+                    break;
+                case "B":
+                    indexes = algorithm.sortInventoryByStock(menu, category);
+                    break;
+                case "C":
+                    printLine("Coming soon");
+                    System.out.print(padding() + "Press Enter to continue...");
+                    input.nextLine();
+                    break;
+                case "X":
+                    return;
+                default:
+                    printLine("Invalid sorting option.");
+                    System.out.print(padding() + "Press Enter to continue...");
+                    input.nextLine();
+            }
+        }
+    }
+
+    // Display inventory in the order supplied by the sorting method.
+    // The displayed item number remains its original menu item number.
+    private void displayInventory(Menu menu, int[] indexes, String category) {
+
+        String border = "=".repeat(CONTENT_WIDTH);
+        String separator = "-".repeat(CONTENT_WIDTH);
+
+        printLine(border);
+        printCentered(category == null ? "CURRENT INVENTORY" : category + " INVENTORY");
+        printLine(border);
+        System.out.println();
+
+        printLine(String.format("%-4s %-24s %-10s %10s %6s", "No.", "Item Name", "Category", "Price", "Stock"));
+        printLine(separator);
+
+        if (indexes.length == 0) {
+            printLine("No inventory items found.");
+        } else {
+            for (int itemIndex : indexes) {
+                printLine(String.format("%-4d %-24s %-10s %10.2f %6d",
+                        itemIndex + 1,
+                        menu.foodNames[itemIndex],
+                        menu.categories[itemIndex],
+                        menu.prices[itemIndex],
+                        menu.stocks[itemIndex]));
+            }
+        }
+        printLine(separator);
     }
 
     private String selectCategory(Scanner input) {
