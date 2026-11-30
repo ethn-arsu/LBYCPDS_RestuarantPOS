@@ -482,6 +482,52 @@ public class Admin {
         }
     }
 
+    public void deleteProduct(Menu menu, Scanner input, OrderQueue orderQueue){
+        clearConsole();
+        displayInventory(menu);
+        System.out.println();
+
+        if(menu.foodNames.length <=1){
+            printLine("Cannot delete the last remaining menu item.");
+            return;
+        }
+        System.out.print(padding() + "Enter product number to remove (0 to cancel): ");
+        int itemNumber;
+        try {
+            itemNumber = Integer.parseInt(input.nextLine().trim());
+        }catch (NumberFormatException e){
+            printLine("Invalid product number.");
+            return;
+        }
+        if(itemNumber ==0) return;
+        if(itemNumber < 1 || itemNumber>menu.foodNames.length) {
+            printLine("Product number out of range.");
+            return;
+        }
+
+        int index = itemNumber - 1;
+        if (orderQueue != null && orderQueue.getReservedQuantity(index) > 0) {
+            printLine("Cannot delete: this item has pending orders in the queue.");
+            return;
+        }
+
+        String targetName = menu.foodNames[index];
+        System.out.print(padding() + "Confirm delete '" + targetName + "'? (Y/N): ");
+        if (!input.nextLine().trim().equalsIgnoreCase("Y")) {
+            printLine("Deletion cancelled.");
+            return;
+        }
+
+        if(menu.deleteProduct(index)){
+            if(orderQueue!=null){
+                orderQueue.adjustIndicesAfterDeletion(index);
+            }
+            System.out.println();
+            printLine("Product '" + targetName +"' deleted and inventory.csv updated.");
+        }else{
+            printLine("Failed to delete product.");
+        }
+    }
     // Compatibility overload for callers without an inventory movement tracker.
     public void updateInventory(Menu menu, Algorithm algorithm, Scanner input) {
         updateInventory(menu, algorithm, input, null);
