@@ -285,6 +285,63 @@ public class Menu {
         return true;
     }
 
+    public boolean editProduct(int index, String newName, String newCategory, double newPrice, int newStock) {
+        String oldName =  foodNames[index];
+        String oldCategory = categories[index];
+        double oldPrice =  prices[index];
+        int oldStock = stocks[index];
+
+        foodNames[index] = newName;
+        categories[index] = newCategory;
+        prices[index] = newPrice;
+        stocks[index] = newStock;
+
+        if(!saveInventory()){
+            foodNames[index] = oldName;
+            categories[index] = oldCategory;
+            prices[index] = oldPrice;
+            stocks[index] = oldStock;
+            return false;
+        }
+        return true;
+    }
+
+    public boolean deleteProduct(int index) {
+        int n = foodNames.length;
+        String[] newNames = new String[n-1];
+        String[] newCategories = new String[n-1];
+        double[] newPrices = new double[n-1];
+        int[] newStocks = new int[n-1];
+
+        for (int i = 0, j = 0; i < n; i++) {
+            if (i == index) continue;
+            newNames[j] = foodNames[i];
+            newCategories[j] = categories[i];
+            newPrices[j] = prices[i];
+            newStocks[j] = stocks[i];
+            j++;
+        }
+
+        String[] oldNames = foodNames;
+        String[] oldCategories = categories;
+        double[] oldPrices = prices;
+        int[] oldStocks = stocks;
+
+        foodNames = newNames;
+        categories = newCategories;
+        prices = newPrices;
+        stocks = newStocks;
+
+        if(!saveInventory()){
+            foodNames = oldNames;
+            categories = oldCategories;
+            prices = oldPrices;
+            stocks = oldStocks;
+            return false;
+        }
+        return true;
+    }
+
     // Display categorized food menu
     public void displayMenu(char choice) {
         displayMenu(choice, null);
