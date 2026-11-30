@@ -350,7 +350,7 @@ public class Admin {
             printLine("Invalid category selection.");
             return;
         }
-        System.out.print("Enter product price (PHP): ");
+        System.out.print(padding() +"Enter product price (PHP): ");
         double price;
         try {
             price = Double.parseDouble(input.nextLine().trim());

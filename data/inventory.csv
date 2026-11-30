@@ -1,31 +1,31 @@
-foodName,stock
-Original Recipe Chicken,20
-Hot and Crispy Chicken,20
-Chicken Shots,20
-Hot Chicken Shots,20
-Chicken Nuggets,20
-PMK Original Burger,20
-Zinger Burger,20
-Cheesy Burger,20
-Double Burger,20
-Chicken Burger,20
-Famous Bowl,20
-Chicken Rice Meal,20
-Spaghetti Chicken Meal,20
-Chicken Fillet Meal,20
-2-Piece Chicken Meal,20
-Regular Fries,20
-Mashed Potato,20
-Coleslaw,20
-Macaroni Salad,20
-Buttered Corn,20
-Chocolate Sundae,20
-Vanilla Sundae,20
-Caramel Sundae,20
-Choco Brownie,20
-Butterscotch Brownie,20
-Water,20
-Iced Tea,20
-Orange Juice,20
-Coca Cola,20
-Pepsi,20
+foodName, category, price, stock
+Original Recipe Chicken,CHICKEN,99.00,20
+Hot and Crispy Chicken,CHICKEN,105.00,20
+Chicken Shots,CHICKEN,95.00,20
+Hot Chicken Shots,CHICKEN,99.00,20
+Chicken Nuggets,CHICKEN,85.00,20
+PMK Original Burger,BURGERS,99.00,20
+Zinger Burger,BURGERS,145.00,20
+Cheesy Burger,BURGERS,115.00,20
+Double Burger,BURGERS,165.00,20
+Chicken Burger,BURGERS,105.00,20
+Famous Bowl,MEALS,115.00,20
+Chicken Rice Meal,MEALS,135.00,20
+Spaghetti Chicken Meal,MEALS,155.00,20
+Chicken Fillet Meal,MEALS,125.00,20
+2-Piece Chicken Meal,MEALS,185.00,20
+Regular Fries,SIDES,55.00,20
+Mashed Potato,SIDES,45.00,20
+Coleslaw,SIDES,45.00,20
+Macaroni Salad,SIDES,50.00,20
+Buttered Corn,SIDES,40.00,20
+Chocolate Sundae,DESSERTS,50.00,20
+Vanilla Sundae,DESSERTS,50.00,20
+Caramel Sundae,DESSERTS,50.00,20
+Choco Brownie,DESSERTS,45.00,20
+Butterscotch Brownie,DESSERTS,45.00,20
+Water,DRINKS,25.00,20
+Iced Tea,DRINKS,50.00,20
+Orange Juice,DRINKS,50.00,20
+Coca Cola,DRINKS,60.00,20
+Pepsi,DRINKS,60.00,20
