@@ -133,18 +133,18 @@ public class Menu {
         try {
             Files.createDirectories(path.getParent());
             try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                writer.write("foodName,stock");
+                writer.write("foodName, category, price, stock");
                 writer.newLine();
 
                 for (int i = 0; i < foodNames.length; i++) {
-                    writer.write(foodNames[i] + "," + stocks[i]);
+                    writer.write(String.format("%s,%s,%.2f,%d",
+                            foodNames[i], categories[i], prices[i], stocks[i]));
                     writer.newLine();
                 }
             }
             return true;
 
         }
-
         catch (IOException e) {
             System.out.println("Unable to save inventory.");
             return false;
@@ -153,7 +153,6 @@ public class Menu {
 
     // Load inventory records from CSV
     public void loadInventory() {
-
         Path path = Paths.get(INVENTORY_FILE_PATH);
         if (!Files.exists(path)) {
             saveInventory();
@@ -168,48 +167,122 @@ public class Menu {
 
             try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                 String header = reader.readLine();
-                if (header == null || !header.trim().equalsIgnoreCase("foodName,stock")) {
-                    System.out.println("Invalid inventory.csv format.");
+                if (header == null){
                     return;
                 }
 
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (line.isBlank()) {
-                        continue;
-                    }
+                String trimmedHeader = header.trim();
 
-                    String[] data = line.split(",", 2);
-                    if (data.length != 2) {
-                        continue;
-                    }
-
-                    String itemName = data[0].trim();
-                    try {
-                        int savedStock = Integer.parseInt(data[1].trim());
-                        if (savedStock < 0) {
+                if(trimmedHeader.equalsIgnoreCase("foodName, stock")){
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        if (line.isBlank()) {
                             continue;
                         }
 
-                        for (int i = 0; i < foodNames.length; i++) {
-                            if (foodNames[i].equalsIgnoreCase(itemName)) {
-                                stocks[i] = savedStock;
-                                break;
-                            }
+                        String[] data = line.split(",", 2);
+                        if (data.length != 2) {
+                            continue;
                         }
 
-                    }
+                        String itemName = data[0].trim();
+                        try {
+                            int savedStock = Integer.parseInt(data[1].trim());
+                            if (savedStock < 0) {
+                                continue;
+                            }
 
-                    catch (NumberFormatException e) {
-                        System.out.println("Invalid stock value for " + itemName);
+                            for (int i = 0; i < foodNames.length; i++) {
+                                if (foodNames[i].equalsIgnoreCase(itemName)) {
+                                    stocks[i] = savedStock;
+                                    break;
+                                }
+                            }
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid stock value for " + itemName);
+                        }
+                    }
+                    saveInventory();
+                    return;
+                }
+                if (!trimmedHeader.equalsIgnoreCase("foodName,category,price,stock")) {
+                    System.out.println("Invalid inventory.csv format.");
+                    return;
+                }
+                java.util.ArrayList<String> loadedNames = new java.util.ArrayList<>();
+                java.util.ArrayList<String> loadedCategories = new java.util.ArrayList<>();
+                java.util.ArrayList<Double> loadedPrices = new java.util.ArrayList<>();
+                java.util.ArrayList<Integer> loadedStocks = new java.util.ArrayList<>();
+
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (line.isBlank()) continue;
+                    String[] data = line.split(",", 4);
+                    if(data.length != 4) continue;
+
+                    String name = data[0].trim();
+                    String category = data[1].trim().toUpperCase();
+                    try{
+                        double price = Double.parseDouble(data[2].trim());
+                        int stock = Integer.parseInt(data[3].trim());
+                        if(name.isEmpty() || price < 0 || stock < 0) continue;
+                        loadedNames.add(name);
+                        loadedCategories.add(category);
+                        loadedPrices.add(price);
+                        loadedStocks.add(stock);
+                    }catch(NumberFormatException e){
+                        System.out.println("Invalid record in inventory.csv: " + line);
+                    }
+                }
+                if(!loadedNames.isEmpty()){
+                    int n = loadedNames.size();
+                    foodNames = new String[n];
+                    categories = new String[n];
+                    prices = new double[n];
+                    stocks = new int[n];
+                    for(int i = 0; i < n; i++){
+                        foodNames[i] = loadedNames.get(i);
+                        categories[i] = loadedCategories.get(i);
+                        prices[i] = loadedPrices.get(i);
+                        stocks[i] = loadedStocks.get(i);
                     }
                 }
             }
-        }
-
-        catch (IOException e) {
+        }catch (IOException e) {
             System.out.println("Unable to load inventory.");
         }
+    }
+
+    public boolean addProduct(String name, String category, double price, int stock) {
+        int n = foodNames.length;
+        String[] newNames = java.util.Arrays.copyOf(foodNames, n+1);
+        String[] newCategories = java.util.Arrays.copyOf(categories, n+1);
+        double[] newPrices = java.util.Arrays.copyOf(prices, n+1);
+        int [] newStocks = java.util.Arrays.copyOf(stocks, n+1);
+
+        newNames[n] = name;
+        newCategories[n] = category;
+        newPrices[n] = price;
+        newStocks[n] = stock;
+
+        String[] oldNames = foodNames;
+        String[] oldCategories = categories;
+        double[] oldPrices = prices;
+        int[] oldStocks = stocks;
+
+        foodNames = newNames;
+        categories = newCategories;
+        prices = newPrices;
+        stocks = newStocks;
+
+        if(!saveInventory()){
+            foodNames = oldNames;
+            categories = oldCategories;
+            prices = oldPrices;
+            stocks = oldStocks;
+            return false;
+        }
+        return true;
     }
 
     // Display categorized food menu
