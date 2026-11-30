@@ -152,4 +152,16 @@ public class OrderQueue {
         }
         return reserved;
     }
+
+    public void adjustIndicesAfterDeletion(int deletedIndex){
+        for(int i=0;i<size;i++) {
+            int index = (front + i) % queue.length;
+            Order order = queue[index];
+            for (int j = 0; j < order.itemCount; j++) {
+                if (order.selectedItems[j] == deletedIndex) {
+                    order.selectedItems[j]--;
+                }
+            }
+        }
+    }
 }

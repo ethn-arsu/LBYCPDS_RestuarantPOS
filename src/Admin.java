@@ -103,7 +103,7 @@ public class Admin {
                     break;
                 }
                 case "3": {
-                    manageInventory(menu, algorithm, input, reports);
+                    manageInventory(menu, algorithm, input, reports, orderQueue);
                     continue;
                 }
                 case "4": {
@@ -231,11 +231,15 @@ public class Admin {
 
     // Compatibility overload for callers without an inventory movement tracker.
     public void manageInventory(Menu menu, Algorithm algorithm, Scanner input) {
-        manageInventory(menu, algorithm, input, null);
+        manageInventory(menu, algorithm, input, null, null);
+    }
+
+    public void manageInventory(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
+        manageInventory(menu, algorithm, input, reports, null);
     }
 
     // Manage inventory of restaurant
-    public void manageInventory(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
+    public void manageInventory(Menu menu, Algorithm algorithm, Scanner input, Reports reports, OrderQueue orderQueue) {
 
         while (true) {
             clearConsole();
@@ -249,7 +253,10 @@ public class Admin {
             printLine("[1] View Inventory");
             printLine("[2] Search Inventory Item");
             printLine("[3] Restock Item");
-            printLine("[4] Back to Admin Dashboard");
+            printLine("[4] Add New Product");
+            printLine("[5] Edit Product");
+            printLine("[6] Delete Product");
+            printLine("[7] Back to Admin Dashboard");
             System.out.println();
             System.out.print(padding() + "Select option: ");
             String choice = input.nextLine().trim();
@@ -276,9 +283,23 @@ public class Admin {
 
                 case "4":
                 {
+                    addProduct(menu, algorithm, input, reports);
+                    break;
+                }
+                case "5":
+                {
+                    editProduct(menu, algorithm, input, reports);
+                    break;
+                }
+                case "6":
+                {
+                    deleteProduct(menu, input, orderQueue);
+                    break;
+                }
+                case "7":
+                {
                     return;
                 }
-
                 default:
                 {
                     printLine("Invalid option.");
@@ -291,10 +312,85 @@ public class Admin {
         }
     }
 
+    private String selectCategory(Scanner input) {
+        printLine("Categories: [A] CHICKEN  [B] BURGERS  [C] MEALS");
+        printLine("            [D] SIDES    [E] DESSERTS [F] DRINKS");
+        System.out.print(padding() + "Select category (A-F): ");
+        String catInput = input.nextLine().trim().toUpperCase();
+        return switch (catInput) {
+            case "A", "CHICKEN" -> "CHICKEN";
+            case "B", "BURGERS" -> "BURGERS";
+            case "C", "MEALS" -> "MEALS";
+            case "D", "SIDES" -> "SIDES";
+            case "E", "DESSERTS" -> "DESSERTS";
+            case "F", "DRINKS" -> "DRINKS";
+            default -> null;
+        };
+    }
+
+    public void addProduct(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
+        clearConsole();
+        printLine("=".repeat(CONTENT_WIDTH));
+        printCentered("ADD NEW PRODUCT");
+        printLine("=".repeat(CONTENT_WIDTH));
+        System.out.println();
+
+        System.out.print(padding() + "Enter product name: ");
+        String productName = input.nextLine().trim();
+        if(productName.isEmpty() || productName.contains(",")){
+            printLine("Invalid product name.");
+            return;
+        }
+        if(algorithm.linearSearch(menu, productName) != -1){
+            printLine("A product with the name " + productName + " already exists.");
+            return;
+        }
+        String category = selectCategory(input);
+        if (category == null) {
+            printLine("Invalid category selection.");
+            return;
+        }
+        System.out.print("Enter product price (PHP): ");
+        double price;
+        try {
+            price = Double.parseDouble(input.nextLine().trim());
+        }catch (NumberFormatException e){
+            printLine("Invalid product price.");
+            return;
+        }
+        if(price <=0){
+            printLine("Price must be greater than zero.");
+            return;
+        }
+        System.out.print(padding() + "Enter initial stock: ");
+        int stock;
+        try {
+            stock = Integer.parseInt(input.nextLine().trim());
+        } catch (NumberFormatException e) {
+            printLine("Invalid stock quantity.");
+            return;
+        }
+        if (stock < 0) {
+            printLine("Stock cannot be negative.");
+            return;
+        }
+
+        if (menu.addProduct(productName, category, price, stock)) {
+            if (reports != null && stock > 0) {
+                reports.recordInventoryAdjustment(productName, stock);
+            }
+            System.out.println();
+            printLine("Product added and saved to inventory.csv!");
+        } else {
+            printLine("Failed to save new product.");
+        }
+    }
     // Compatibility overload for callers without an inventory movement tracker.
     public void updateInventory(Menu menu, Algorithm algorithm, Scanner input) {
         updateInventory(menu, algorithm, input, null);
     }
+
+    public void editProduct(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {}
 
     // Update inventory stocks
     public void updateInventory(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
@@ -370,13 +466,13 @@ public class Admin {
         printLine(border);
         System.out.println();
 
-        printLine(String.format("%-4s %-28s %-12s %6s", "No.", "Item Name", "Category", "Stock"));
+        printLine(String.format("%-4s %-24s %-10s %10s %6s", "No.", "Item Name", "Category", "Price", "Stock"));
         printLine(separator);
 
         for (int i = 0; i < menu.foodNames.length; i++) {
-            printLine(String.format("%-4d %-28s %-12s %6d", i + 1, menu.foodNames[i], menu.categories[i], menu.stocks[i]));
+            printLine(String.format("%-4d %-24s %-10s %10.2f %6d",
+                    i + 1, menu.foodNames[i], menu.categories[i], menu.prices[i], menu.stocks[i]));
         }
-
         printLine(separator);
     }
 

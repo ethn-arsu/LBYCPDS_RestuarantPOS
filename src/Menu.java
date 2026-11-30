@@ -253,6 +253,7 @@ public class Menu {
         }
     }
 
+    // Add a new product to the menu
     public boolean addProduct(String name, String category, double price, int stock) {
         int n = foodNames.length;
         String[] newNames = java.util.Arrays.copyOf(foodNames, n+1);
@@ -285,6 +286,7 @@ public class Menu {
         return true;
     }
 
+    // Edit an existing product
     public boolean editProduct(int index, String newName, String newCategory, double newPrice, int newStock) {
         String oldName =  foodNames[index];
         String oldCategory = categories[index];
@@ -306,6 +308,7 @@ public class Menu {
         return true;
     }
 
+    //Delete a product by the index
     public boolean deleteProduct(int index) {
         int n = foodNames.length;
         String[] newNames = new String[n-1];
