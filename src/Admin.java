@@ -385,12 +385,107 @@ public class Admin {
             printLine("Failed to save new product.");
         }
     }
+    public void editProduct(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
+        clearConsole();
+        displayInventory(menu);
+        System.out.println();
+
+        System.out.print(padding() + "Enter product number to edit (0 to cancel): ");
+        int itemNumber;
+        try {
+            itemNumber = Integer.parseInt(input.nextLine().trim());
+        }catch (NumberFormatException e){
+            printLine("Invalid product number.");
+            return;
+        }
+        if(itemNumber ==0) return;
+        if(itemNumber < 1 || itemNumber>menu.foodNames.length) {
+            printLine("Product number out of range.");
+            return;
+        }
+
+        int index = itemNumber - 1;
+        String currentName = menu.foodNames[index];
+        String currentCategory = menu.categories[index];
+        double currentPrice = menu.prices[index];
+        int currentStock = menu.stocks[index];
+
+        System.out.println();
+        printLine("Press Enter to keep the current value.");
+        System.out.print(padding() + "New name [" + currentName + "]: ");
+        String newName = input.nextLine().trim();
+        if (newName.isEmpty()) {
+            newName = currentName;
+        } else {
+            if (newName.contains(",")) {
+                printLine("Product name cannot contain commas.");
+                return;
+            }
+            int existing = algorithm.linearSearch(menu, newName);
+            if (existing != -1 && existing != index) {
+                printLine("Another product already uses that name.");
+                return;
+            }
+        }
+
+        printLine("Current category: " + currentCategory);
+        System.out.print(padding() + "Change category? (Y/N): ");
+        String newCategory = currentCategory;
+        if (input.nextLine().trim().equalsIgnoreCase("Y")) {
+            String picked = selectCategory(input);
+            if (picked == null) {
+                printLine("Invalid category selection.");
+                return;
+            }
+            newCategory = picked;
+        }
+
+        System.out.print(padding() + String.format("New price [%.2f]: ", currentPrice));
+        String priceStr = input.nextLine().trim();
+        double newPrice = currentPrice;
+        if (!priceStr.isEmpty()) {
+            try {
+                newPrice = Double.parseDouble(priceStr);
+                if (newPrice <= 0) {
+                    printLine("Price must be greater than zero.");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                printLine("Invalid price.");
+                return;
+            }
+        }
+
+        System.out.print(padding() + "New stock [" + currentStock + "]: ");
+        String stockStr = input.nextLine().trim();
+        int newStock = currentStock;
+        if (!stockStr.isEmpty()) {
+            try {
+                newStock = Integer.parseInt(stockStr);
+                if (newStock < 0) {
+                    printLine("Stock cannot be negative.");
+                    return;
+                }
+            }catch (NumberFormatException e){
+                printLine("Invalid stock number.");
+                return;
+            }
+        }
+        if(menu.editProduct(index, newName, newCategory, newPrice, newStock)) {
+            if(reports!= null && newStock != currentStock) {
+                reports.recordInventoryAdjustment(newName, newStock - currentStock);
+            }
+            System.out.println();
+            printLine("Product edited and saved successfully!");
+        }else{
+            printLine("Failed to update product.");
+        }
+    }
+
     // Compatibility overload for callers without an inventory movement tracker.
     public void updateInventory(Menu menu, Algorithm algorithm, Scanner input) {
         updateInventory(menu, algorithm, input, null);
     }
-
-    public void editProduct(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {}
 
     // Update inventory stocks
     public void updateInventory(Menu menu, Algorithm algorithm, Scanner input, Reports reports) {
