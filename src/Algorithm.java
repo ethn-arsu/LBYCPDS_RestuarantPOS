@@ -117,6 +117,70 @@ public class Algorithm {
         return sortedIndexes;
     }
 
+    // Return the original menu indexes for all items or one selected category.
+    // The inventory arrays themselves are not rearranged.
+    public int[] getInventoryIndexes(Menu menu, String category) {
+
+        if (menu == null || menu.foodNames == null) {
+            return new int[0];
+        }
+
+        int count = 0;
+
+        for (int i = 0; i < menu.foodNames.length; i++) {
+            if (category == null || (menu.categories[i] != null
+                    && menu.categories[i].equalsIgnoreCase(category))) {
+                count++;
+            }
+        }
+
+        int[] indexes = new int[count];
+        int position = 0;
+
+        for (int i = 0; i < menu.foodNames.length; i++) {
+            if (category == null || (menu.categories[i] != null
+                    && menu.categories[i].equalsIgnoreCase(category))) {
+                indexes[position++] = i;
+            }
+        }
+
+        return indexes;
+    }
+
+    // Sort inventory item indexes by stock, from lowest to highest.
+    // Selection Sort is used without changing the original inventory arrays.
+    public int[] sortInventoryByStock(Menu menu, String category) {
+
+        if (menu == null || menu.stocks == null) {
+            return new int[0];
+        }
+
+        int[] sortedIndexes = getInventoryIndexes(menu, category);
+
+        for (int i = 0; i < sortedIndexes.length - 1; i++) {
+
+            int lowestStockPosition = i;
+
+            for (int j = i + 1; j < sortedIndexes.length; j++) {
+
+                int candidateIndex = sortedIndexes[j];
+                int currentLowestIndex = sortedIndexes[lowestStockPosition];
+
+                if (menu.stocks[candidateIndex] < menu.stocks[currentLowestIndex]
+                        || (menu.stocks[candidateIndex] == menu.stocks[currentLowestIndex]
+                        && candidateIndex < currentLowestIndex)) {
+                    lowestStockPosition = j;
+                }
+            }
+
+            int temporary = sortedIndexes[i];
+            sortedIndexes[i] = sortedIndexes[lowestStockPosition];
+            sortedIndexes[lowestStockPosition] = temporary;
+        }
+
+        return sortedIndexes;
+    }
+
     // Print a line within the project's centered console layout.
     private void printLine(String text) {
         int padding = Math.max(0, (120 - 60) / 2);
