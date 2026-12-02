@@ -381,17 +381,13 @@ public class Admin {
 
             switch (choice) {
                 case "A":
-                    printLine("Coming soon");
-                    System.out.print(padding() + "Press Enter to continue...");
-                    input.nextLine();
+                    indexes = algorithm.sortInventoryByName(menu, category);
                     break;
                 case "B":
                     indexes = algorithm.sortInventoryByStock(menu, category);
                     break;
                 case "C":
-                    printLine("Coming soon");
-                    System.out.print(padding() + "Press Enter to continue...");
-                    input.nextLine();
+                    indexes = algorithm.sortInventoryByItemNumber(menu, category);
                     break;
                 case "X":
                     return;
