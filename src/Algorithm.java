@@ -147,6 +147,35 @@ public class Algorithm {
         return indexes;
     }
 
+    // Sort inventory item indexes by name
+    public int[] sortInventoryByName(Menu menu, String category) {
+        if (menu == null || menu.foodNames == null) {
+            return new int[0];
+        }
+
+        int[] sortedIndexes = getInventoryIndexes(menu, category);
+        for (int i = 0; i < sortedIndexes.length - 1; i++) {
+
+            int firstNamePosition = i;
+            for (int j = i + 1; j < sortedIndexes.length; j++) {
+
+                int candidateIndex = sortedIndexes[j];
+                int currentFirstIndex = sortedIndexes[firstNamePosition];
+                if (menu.foodNames[candidateIndex].compareToIgnoreCase(
+                        menu.foodNames[currentFirstIndex]) < 0) {
+
+                    firstNamePosition = j;
+                }
+            }
+
+            int temporary = sortedIndexes[i];
+            sortedIndexes[i] = sortedIndexes[firstNamePosition];
+            sortedIndexes[firstNamePosition] = temporary;
+        }
+
+        return sortedIndexes;
+    }
+
     // Sort inventory item indexes by stock, from lowest to highest.
     // Selection Sort is used without changing the original inventory arrays.
     public int[] sortInventoryByStock(Menu menu, String category) {
@@ -156,16 +185,13 @@ public class Algorithm {
         }
 
         int[] sortedIndexes = getInventoryIndexes(menu, category);
-
         for (int i = 0; i < sortedIndexes.length - 1; i++) {
 
             int lowestStockPosition = i;
-
             for (int j = i + 1; j < sortedIndexes.length; j++) {
 
                 int candidateIndex = sortedIndexes[j];
                 int currentLowestIndex = sortedIndexes[lowestStockPosition];
-
                 if (menu.stocks[candidateIndex] < menu.stocks[currentLowestIndex]
                         || (menu.stocks[candidateIndex] == menu.stocks[currentLowestIndex]
                         && candidateIndex < currentLowestIndex)) {
