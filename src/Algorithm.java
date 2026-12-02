@@ -207,6 +207,31 @@ public class Algorithm {
         return sortedIndexes;
     }
 
+    // Sort inventory item indexes by their item numbers.
+    public int[] sortInventoryByItemNumber(Menu menu, String category) {
+        if (menu == null || menu.foodNames == null) {
+            return new int[0];
+        }
+
+        int[] sortedIndexes = getInventoryIndexes(menu, category);
+        for (int i = 0; i < sortedIndexes.length - 1; i++) {
+
+            int lowestNumberPosition = i;
+            for (int j = i + 1; j < sortedIndexes.length; j++) {
+
+                if (sortedIndexes[j] < sortedIndexes[lowestNumberPosition]) {
+                    lowestNumberPosition = j;
+                }
+            }
+
+            int temporary = sortedIndexes[i];
+            sortedIndexes[i] = sortedIndexes[lowestNumberPosition];
+            sortedIndexes[lowestNumberPosition] = temporary;
+        }
+
+        return sortedIndexes;
+    }
+
     // Print a line within the project's centered console layout.
     private void printLine(String text) {
         int padding = Math.max(0, (120 - 60) / 2);
